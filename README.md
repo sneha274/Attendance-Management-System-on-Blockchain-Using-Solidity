@@ -4,6 +4,13 @@ A decentralized attendance management system built on Ethereum blockchain using 
 
 **Author**: Dharmendra Namdev
 
+## Quick Start
+
+1. Deploy the smart contract `Attendence.sol` on [Remix IDE](https://remix.ethereum.org/)
+2. Update the contract address in `index.html`
+3. Run a local server: `python -m http.server 8000 --bind 127.0.0.1`
+4. Open `http://127.0.0.1:8000` in your browser with MetaMask connected
+
 ## Features
 
 - **Decentralized Attendance Tracking**: Store attendance data on the Ethereum blockchain for immutability and transparency
@@ -31,6 +38,40 @@ Before running this application, make sure you have:
 3. **Test Ether**: Obtain free test Ether from faucets for the chosen test network
 4. **Web Browser**: Modern browser with Web3 support (Chrome, Firefox, etc.)
 
+### Detailed Setup Guide
+
+#### 1. Setting up MetaMask
+- Install MetaMask extension from https://metamask.io/download/
+- Create a new wallet or import existing one
+- Set a strong password
+- Save your seed phrase securely (never share it!)
+
+#### 2. Connecting MetaMask to Sepolia Testnet
+- Open MetaMask extension
+- Click the network dropdown (shows "Ethereum Mainnet")
+- Click "Add Network"
+- Fill in Sepolia details:
+  - Network Name: Sepolia
+  - New RPC URL: https://rpc.sepolia.org
+  - Chain ID: 11155111
+  - Currency Symbol: ETH
+  - Block Explorer URL: https://sepolia.etherscan.io
+- Click "Save"
+
+#### 3. Getting Free Test ETH (Sepolia Faucet)
+- Go to https://sepoliafaucet.com/
+- Connect your MetaMask wallet
+- Request test ETH (usually 0.5 ETH per request)
+- Wait a few minutes for the transaction to confirm
+- Alternative faucets: https://faucet.sepolia.dev/ or https://sepolia-faucet.pk910.de/
+
+#### 4. Connecting Remix IDE to MetaMask
+- Go to https://remix.ethereum.org/
+- Click on the "Deploy & Run Transactions" plugin (on the left sidebar)
+- Under "Environment", select "Injected Provider - MetaMask"
+- MetaMask will pop up asking to connect - click "Connect"
+- Make sure MetaMask is set to Sepolia network
+
 ## Smart Contract
 
 The system uses a Solidity smart contract (`Attendence.sol`) with the following functions:
@@ -43,11 +84,18 @@ The system uses a Solidity smart contract (`Attendence.sol`) with the following 
 ### Contract Deployment
 
 1. Go to [Remix IDE](https://remix.ethereum.org/)
-2. Create a new file and paste the contents of `Attendence.sol`
-3. Compile the contract using Solidity compiler ^0.8.0
-4. Deploy the contract to your chosen Ethereum test network
-5. Copy the deployed contract address
-6. Update the `address` variable in `index.html` with your deployed contract address
+2. Create a new file named `Attendence.sol` and paste the contract code
+3. In the compiler section (left sidebar), select:
+   - Compiler: 0.8.0 or higher
+   - Language: Solidity
+4. Click "Compile Attendence.sol"
+5. In "Deploy & Run Transactions":
+   - Environment: "Injected Provider - MetaMask" (should be connected to Sepolia)
+   - Click "Deploy"
+6. MetaMask will pop up - confirm the transaction
+7. Wait for deployment confirmation
+8. Copy the deployed contract address (shown in Remix console)
+9. Update the `address` variable in `index.html` (around line 18) with your contract address
 
 ## Installation & Setup
 
