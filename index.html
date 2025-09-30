@@ -1,0 +1,386 @@
+<!-- language: html -->
+<html>
+    <head>
+        <title>Attendance Management System</title>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+        <script type="text/javascript">
+   if (typeof window.ethereum !== 'undefined') {
+  window.ethereum.request({ method: 'eth_requestAccounts' });
+}
+
+             var contract;
+            //Generate HashCode
+            //When you Compile "Attendence.sol" file on http://remix.ethereum.org/ then you have 
+            //to confirm the transaction ,then you have to copy the hash value of that Transaction
+            //and  write it here
+            //if you are facing any problem,you can email me freely : dnamdev2020@gmail.com
+            var address = "0x3D4D36642A24E28AB25c451860A7F4cfdFfc0455";
+            var abi =
+[
+ {
+  "inputs": [
+   {
+    "internalType": "address",
+    "name": "_adr",
+    "type": "address"
+   }
+  ],
+  "name": "addAdmin",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "_rollno",
+    "type": "uint256"
+   }
+  ],
+  "name": "addAttendance",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "_rollno",
+    "type": "uint256"
+   },
+   {
+    "internalType": "string",
+    "name": "_name",
+    "type": "string"
+   },
+   {
+    "internalType": "uint256",
+    "name": "_attendance",
+    "type": "uint256"
+   }
+  ],
+  "name": "addStudent",
+  "outputs": [],
+  "stateMutability": "nonpayable",
+  "type": "function"
+ },
+ {
+  "inputs": [],
+  "stateMutability": "nonpayable",
+  "type": "constructor"
+ },
+ {
+  "inputs": [
+   {
+    "internalType": "uint256",
+    "name": "_rollno",
+    "type": "uint256"
+   }
+  ],
+  "name": "viewAttendance",
+  "outputs": [
+   {
+    "components": [
+     {
+      "internalType": "uint256",
+      "name": "rollno",
+      "type": "uint256"
+     },
+     {
+      "internalType": "string",
+      "name": "name",
+      "type": "string"
+     },
+     {
+      "internalType": "uint256",
+      "name": "attendance",
+      "type": "uint256"
+     }
+    ],
+    "internalType": "struct Attendance.Student1",
+    "name": "",
+    "type": "tuple"
+   }
+  ],
+  "stateMutability": "view",
+  "type": "function"
+ }
+]
+	
+
+            web3 = new Web3(web3.currentProvider);
+            contract = new web3.eth.Contract(abi, address);
+           
+            $(document).ready(function(){
+
+                // Add students and generate attendance table
+                $("#saveSession").click(function(){
+                    window.ethereum.request({ method: 'eth_accounts' }).then(function(accounts){
+                        var acnt = accounts[0];
+                        var total = parseInt($("#totalStudents").val()) || 3;
+                        for(var i=1; i<=total; i++){
+                            contract.methods.addStudent(i, "Student " + i, 0).send({from: acnt}).then(function(trx){
+                                console.log("Student added", trx);
+                            });
+                        }
+                        // Generate table rows
+                        var tbody = $("#attendanceTable");
+                        tbody.empty();
+                        for(var i=1; i<=total; i++){
+                            var row = "<tr><td>" + i + "</td><td><input type='radio' name='attendance" + i + "' value='present'></td><td><input type='radio' name='attendance" + i + "' value='absent'></td></tr>";
+                            tbody.append(row);
+                        }
+                        alert("Session saved, students added, table generated");
+                    });
+                });
+
+                // Add attendance for present students
+                $("#saveAttendance").click(function(){
+                    window.ethereum.request({ method: 'eth_accounts' }).then(function(accounts){
+                        var acnt = accounts[0];
+                        var rows = $("#attendanceTable tr");
+                        rows.each(function(index, row){
+                            if(index > 0){ // skip header
+                                var rollno = parseInt($(row).find("td:first").text());
+                                var present = $(row).find("input[value='present']:checked").length > 0;
+                                if(present){
+                                    contract.methods.addAttendance(rollno).send({from: acnt}).then(function(trx){
+                                        console.log("Attendance added for " + rollno, trx);
+                                    });
+                                }
+                            }
+                        });
+                        alert("Attendance saved");
+                    });
+                });
+
+                // View attendance records
+                $("#nextRecords").click(function(){
+                    var tbody = $("#recordsTable");
+                    tbody.html("<tr><td colspan='3'>Loading records...</td></tr>");
+                    var promises = [];
+                    for(var i=1; i<=10; i++){ // assume up to 10 students
+                        promises.push(contract.methods.viewAttendance(i).call().then(function(result){
+                            if(result.rollno > 0){
+                                return result;
+                            }
+                        }).catch(function(err){
+                            return null;
+                        }));
+                    }
+                    Promise.all(promises).then(function(results){
+                        tbody.empty();
+                        results.forEach(function(result){
+                            if(result){
+                                var presentChecked = result.attendance > 0 ? "checked" : "";
+                                var absentChecked = result.attendance == 0 ? "checked" : "";
+                                var row = "<tr><td>" + result.rollno + "</td><td><input type='radio' " + presentChecked + " disabled></td><td><input type='radio' " + absentChecked + " disabled></td></tr>";
+                                tbody.append(row);
+                            }
+                        });
+                        if(tbody.children().length === 0){
+                            tbody.html("<tr><td colspan='3'>No records found.</td></tr>");
+                        }
+                    });
+                });
+
+            })
+
+       </script>
+       <style>
+           body {
+               font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+               margin: 0;
+               padding: 20px;
+               background-color: white;
+               min-height: 100vh;
+           }
+           .container {
+               max-width: 800px;
+               margin: 0 auto;
+               padding: 20px;
+           }
+           .card {
+               background-color: white;
+               border-radius: 8px;
+               box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+               padding: 20px;
+               margin-bottom: 20px;
+           }
+           h1, h2 {
+               color: #333;
+               margin-bottom: 15px;
+           }
+           h1 {
+               text-align: center;
+               font-size: 28px;
+           }
+           h2 {
+               font-size: 20px;
+           }
+           label {
+               display: block;
+               margin-bottom: 5px;
+               font-weight: 600;
+               color: #333;
+           }
+           input[type="text"], input[type="number"], select, input[type="date"] {
+               width: 100%;
+               padding: 10px;
+               margin-bottom: 15px;
+               border: 1px solid #ddd;
+               border-radius: 4px;
+               box-sizing: border-box;
+               font-size: 14px;
+           }
+           .form-row {
+               display: flex;
+               gap: 15px;
+               margin-bottom: 15px;
+           }
+           .form-row > div {
+               flex: 1;
+           }
+           button {
+               padding: 10px 20px;
+               background-color: #007bff;
+               color: white;
+               border: none;
+               border-radius: 4px;
+               cursor: pointer;
+               font-size: 16px;
+               font-weight: 600;
+           }
+           button:hover {
+               background-color: #0056b3;
+           }
+           table {
+               width: 100%;
+               border-collapse: collapse;
+               margin-bottom: 15px;
+           }
+           th, td {
+               padding: 10px;
+               text-align: left;
+               border-bottom: 1px solid #ddd;
+           }
+           th {
+               background-color: #f8f9fa;
+               font-weight: 600;
+           }
+           .expandable {
+               display: none;
+           }
+           .records-section {
+               text-align: center;
+               color: #666;
+               font-style: italic;
+           }
+       </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>Attendance System</h1>
+
+            <div class="card">
+                <h2>Attendance System</h2>
+                <div class="form-row">
+                    <div>
+                        <label for="date">Date</label>
+                        <input type="date" id="date">
+                    </div>
+                    <div>
+                        <label for="teacher">Teacher Name</label>
+                        <input type="text" id="teacher">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div>
+                        <label for="subject">Subject</label>
+                        <select id="subject">
+                            <option>Mathematics</option>
+                            <option>Science</option>
+                            <option>English</option>
+                            <option>History</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="totalStudents">Total Students</label>
+                        <input type="number" id="totalStudents">
+                    </div>
+                </div>
+                <button id="saveSession">Save</button>
+            </div>
+
+            <div class="card">
+                <h2>Add Attendance</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Roll No.</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTable">
+                        <!-- Rows will be generated dynamically -->
+                    </tbody>
+                </table>
+                <button id="saveAttendance">Save</button>
+            </div>
+
+            <button id="togglePrevious">Previous Records</button>
+
+            <div class="card expandable" id="previousRecords">
+                <h2>Previous Records</h2>
+                <div class="form-row">
+                    <div>
+                        <label for="prevTeacher">Teacher Name</label>
+                        <input type="text" id="prevTeacher">
+                    </div>
+                    <div>
+                        <label for="prevSubject">Subject</label>
+                        <select id="prevSubject">
+                            <option>Mathematics</option>
+                            <option>Science</option>
+                            <option>English</option>
+                            <option>History</option>
+                        </select>
+                    </div>
+                </div>
+                <label for="prevDate">Date</label>
+                <input type="date" id="prevDate">
+                <button id="nextRecords">Next</button>
+            </div>
+
+            <div class="card records-section">
+                <h2>Attendance Records</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Roll No.</th>
+                            <th>Present</th>
+                            <th>Absent</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTable">
+                        <tr>
+                            <td colspan="3">Here attendance will be visible after clicking Next.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <script>
+            document.getElementById('togglePrevious').addEventListener('click', function() {
+                const expandable = document.getElementById('previousRecords');
+                expandable.style.display = expandable.style.display === 'block' ? 'none' : 'block';
+            });
+        </script>
+        <p id="tr1"></p>
+    </body>
+</html>
