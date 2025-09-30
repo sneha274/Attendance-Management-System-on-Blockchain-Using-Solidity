@@ -134,7 +134,6 @@ The system uses a Solidity smart contract (`Attendence.sol`) with the following 
 - `Attendence.sol`: Solidity smart contract
 - `index.html`: Main web application interface
 - `app.js`: Alternative JavaScript implementation (legacy)
-- `BlockChainProjectDescription.pdf`: Detailed project documentation
 - `README.md`: This file
 
 ## Security Notes
@@ -156,6 +155,3 @@ This project is open source and available under the MIT License.
 
 For questions or support, please refer to the original project documentation or contact the developer at dnamdev2020@gmail.com.
 
----
-
-**Note**: Follow the detailed instructions in `BlockChainProjectDescription.pdf` for comprehensive guidance on various operations.
